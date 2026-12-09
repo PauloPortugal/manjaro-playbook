@@ -44,8 +44,12 @@ Packages: `clamav`, `clamtk`, `gufw`, `ufw`, `ufw-extras`
 
 ### UFW (Firewall)
 
-- **Default policy**: Deny incoming, allow outgoing
-- **Enabled**: Yes (starts on boot)
+- **Default policy**: Deny incoming, allow outgoing, deny routed (`ufw_default_*`)
+- **Logging**: `low` (`ufw_logging`)
+- **SSH**: Rate-limited port 22 is allowed only when the host is managed remotely (e.g. the Vagrant `testbuild` VM)
+- **Extra rules**: Add inbound exceptions via `ufw_rules` (see `defaults/main.yml`)
+- **Enabled**: Yes (starts on boot, `ufw_enabled`)
+- **Docker caveat**: Ports published by Docker (`-p 5432:5432`) bypass UFW. Bind them to `127.0.0.1` (`-p 127.0.0.1:5432:5432`) to keep them local
 - **GUI**: Gufw available for configuration
 
 ### ClamAV (Antivirus)

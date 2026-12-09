@@ -150,7 +150,6 @@
           register: ufw_version
           changed_when: false
           failed_when: ufw_version.rc != 0
-          become: true
           ignore_errors: true
 
         - name: Check ClamAV is installed
@@ -160,21 +159,20 @@
           failed_when: clamscan_version.rc != 0
           ignore_errors: true
 
-        - name: Check UFW status
-          ansible.builtin.command: ufw status
+        - name: Check UFW service status
+          ansible.builtin.systemd_service:
+            name: ufw
           register: ufw_status
-          changed_when: false
-          become: true
           ignore_errors: true
 
         - name: Display security verification results
           ansible.builtin.debug:
             msg:
-              - "UFW: {{ 'installed' if ufw_version is succeeded else 'not installed' }}"
+              - "UFW: {{ 'installed - ' + ufw_version.stdout_lines[0]
+                if ufw_version is succeeded else 'not installed' }}"
               - "ClamAV: {{ 'installed - ' + clamscan_version.stdout
                 if clamscan_version is succeeded else 'not installed' }}"
-              - "UFW Status: {{ ufw_status.stdout_lines[0]
-                if ufw_status is succeeded else 'unknown' }}"
+              - "UFW service: {{ ufw_status.status.ActiveState | default('unknown') }}"
 
     - name: Verification - Browsers
       tags:
