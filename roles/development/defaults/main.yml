@@ -10,6 +10,7 @@ developer_stack:
   - dbeaver
   - docker
   - docker-compose
+  - github-cli
   - go
   - go-tools
   - go-yq
@@ -36,6 +37,7 @@ developer_stack:
 developer_stack_aur:
   - aws-cli-bin
   - aws-session-manager-plugin
+  - betterleaks
   - golangci-lint-bin
   - swag-bin
   - kubefwd-bin
