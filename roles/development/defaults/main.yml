@@ -21,6 +21,7 @@ developer_stack:
   - jdk11-openjdk
   - jdk17-openjdk
   - jdk21-openjdk
+  - jdk25-openjdk
   - jq
   - kubectl
   - kubectx
