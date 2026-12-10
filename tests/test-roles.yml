@@ -94,14 +94,12 @@
           ansible.builtin.systemd:
             name: ufw
           register: ufw_service
-          become: true
           ignore_errors: true
 
         - name: Check ClamAV freshclam service
           ansible.builtin.systemd:
             name: clamav-freshclam
           register: clamav_service
-          become: true
           ignore_errors: true
 
         - name: Report security services status

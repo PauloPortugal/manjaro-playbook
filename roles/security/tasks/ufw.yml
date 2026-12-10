@@ -1,9 +1,66 @@
 ---
-- name: Allow everything and enable UFW
+- name: Set UFW default policies
   community.general.ufw:
-    state: enabled
-    policy: allow
+    default: "{{ item.policy }}"
+    direction: "{{ item.direction }}"
+  loop:
+    - {direction: incoming, policy: "{{ ufw_default_incoming }}"}
+    - {direction: outgoing, policy: "{{ ufw_default_outgoing }}"}
+    - {direction: routed, policy: "{{ ufw_default_routed }}"}
+  loop_control:
+    label: "{{ item.direction }}={{ item.policy }}"
   become: true
   tags:
     - security
-    - ufws
+    - ufw
+
+- name: Allow rate-limited SSH when the host is managed remotely
+  community.general.ufw:
+    rule: limit
+    port: "22"
+    proto: tcp
+    comment: Ansible SSH access
+  when: ansible_connection | default('ssh') != 'local'
+  become: true
+  tags:
+    - security
+    - ufw
+
+- name: Add custom UFW rules
+  community.general.ufw:
+    rule: "{{ item.rule | default('allow') }}"
+    port: "{{ item.port | default(omit) }}"
+    proto: "{{ item.proto | default(omit) }}"
+    from_ip: "{{ item.from_ip | default(omit) }}"
+    comment: "{{ item.comment | default(omit) }}"
+  loop: "{{ ufw_rules }}"
+  become: true
+  tags:
+    - security
+    - ufw
+
+- name: Set UFW logging level
+  community.general.ufw:
+    logging: "{{ ufw_logging }}"
+  become: true
+  tags:
+    - security
+    - ufw
+
+- name: Enable or disable UFW
+  community.general.ufw:
+    state: "{{ 'enabled' if ufw_enabled else 'disabled' }}"
+  become: true
+  tags:
+    - security
+    - ufw
+
+- name: Manage UFW service at boot
+  ansible.builtin.systemd_service:
+    name: ufw
+    enabled: "{{ ufw_enabled }}"
+    state: "{{ 'started' if ufw_enabled else 'stopped' }}"
+  become: true
+  tags:
+    - security
+    - ufw

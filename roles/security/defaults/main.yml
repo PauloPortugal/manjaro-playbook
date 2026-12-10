@@ -13,6 +13,14 @@ security_tools:
 ufw_enabled: true
 ufw_default_incoming: deny
 ufw_default_outgoing: allow
+ufw_default_routed: deny
+ufw_logging: low
+
+# Extra inbound rules. SSH is opened automatically when the host is managed
+# remotely (ansible_connection != local). Example:
+# ufw_rules:
+#   - {rule: allow, port: "57621", proto: tcp, from_ip: 192.168.1.0/24, comment: Spotify Connect}
+ufw_rules: []
 
 # ClamAV configuration
 clamav_update_database: true

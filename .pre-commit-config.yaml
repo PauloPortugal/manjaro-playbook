@@ -56,6 +56,14 @@ repos:
         name: Lint shell scripts
         args: [--severity=warning]
 
+  # Secrets scanning (scans staged changes in the current repo)
+  - repo: https://github.com/betterleaks/betterleaks
+    rev: v1.10.1
+    hooks:
+      - id: betterleaks
+        name: Secrets scanner
+
+
 # Configuration
 default_language_version:
   python: python3
