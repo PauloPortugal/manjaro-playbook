@@ -1,0 +1,109 @@
+---
+- name: Install Ollama
+  community.general.pacman:
+    name: "{{ ai_ollama_packages }}"
+    state: present
+  become: true
+  tags:
+    - ai
+    - ollama
+
+- name: Add the ollama user to the render group for GPU access
+  ansible.builtin.user:
+    name: ollama
+    groups: render
+    append: true
+  become: true
+  notify: Restart ollama
+  tags:
+    - ai
+    - ollama
+
+- name: Grant Ollama the perfmon capability to read GPU memory usage
+  community.general.capabilities:
+    path: /usr/bin/ollama
+    capability: cap_perfmon+ep
+    state: "{{ 'present' if ai_ollama_perfmon_capability else 'absent' }}"
+  become: true
+  notify: Restart ollama
+  tags:
+    - ai
+    - ollama
+
+- name: Create the ollama.service drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/ollama.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+  when: ai_ollama_environment | length > 0
+  tags:
+    - ai
+    - ollama
+
+- name: Configure the ollama.service environment
+  ansible.builtin.template:
+    src: ollama-override.conf.j2
+    dest: /etc/systemd/system/ollama.service.d/override.conf
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: ai_ollama_environment | length > 0
+  notify: Restart ollama
+  tags:
+    - ai
+    - ollama
+
+- name: Remove the ollama.service environment drop-in when unused
+  ansible.builtin.file:
+    path: /etc/systemd/system/ollama.service.d/override.conf
+    state: absent
+  become: true
+  when: ai_ollama_environment | length == 0
+  notify: Restart ollama
+  tags:
+    - ai
+    - ollama
+
+- name: Enable and start the ollama service
+  ansible.builtin.systemd_service:
+    name: ollama
+    enabled: true
+    state: started
+    daemon_reload: true
+  become: true
+  tags:
+    - ai
+    - ollama
+
+- name: Pull Ollama models
+  when: ai_ollama_models | length > 0
+  tags:
+    - ai
+    - ollama
+    - ollama-models
+  block:
+    - name: Apply pending ollama service restarts before pulling models
+      ansible.builtin.meta: flush_handlers
+
+    - name: Wait for the Ollama API
+      ansible.builtin.uri:
+        url: http://127.0.0.1:11434/api/version
+      register: ollama_api
+      until: ollama_api.status == 200
+      retries: 10
+      delay: 3
+
+    - name: List installed Ollama models
+      ansible.builtin.uri:
+        url: http://127.0.0.1:11434/api/tags
+      register: ollama_installed
+
+    - name: Pull missing Ollama models
+      ansible.builtin.command: ollama pull {{ item }}
+      loop: "{{ ai_ollama_models | map('regex_replace', '^([^:]+)$', '\\1:latest') | list }}"
+      when: item not in (ollama_installed.json.models | map(attribute='name') | list)
+      changed_when: true

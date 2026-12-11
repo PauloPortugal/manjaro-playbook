@@ -1,0 +1,9 @@
+---
+- name: Install and configure Ollama
+  ansible.builtin.import_tasks: ollama.yml
+
+- name: Install Hugging Face tooling
+  ansible.builtin.import_tasks: huggingface.yml
+
+- name: Install other AI tools
+  ansible.builtin.import_tasks: tools.yml
