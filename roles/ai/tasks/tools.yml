@@ -1,0 +1,27 @@
+---
+- name: Install AI tools
+  community.general.pacman:
+    name: "{{ ai_tools }}"
+    state: present
+  become: true
+  when: ai_tools | length > 0
+  tags:
+    - ai
+    - ai-tools
+
+- name: Install AI tools from Arch User Repository
+  ansible.builtin.shell: |
+    set -o pipefail
+    pamac build -d --no-confirm {{ item }} | grep "is up to date"
+    if [ $? != 0 ]; then
+      pamac build --no-confirm {{ item }}
+    fi
+  loop: "{{ ai_tools_aur }}"
+  register: command_result
+  failed_when: command_result.rc != 0
+  changed_when: "'successfully' in command_result.stdout"
+  tags:
+    - ai
+    - ai-tools
+    - ai-aur
+    - aur

@@ -16,6 +16,7 @@
     - {role: gnome, tags: [gnome]}
     - {role: security, tags: [security]}
     - {role: virtualization, tags: [virtualization]}
+    - {role: ai, tags: [ai]}
 
   handlers:
     - name: Configure OS handler

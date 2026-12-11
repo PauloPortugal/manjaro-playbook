@@ -1,0 +1,5 @@
+# {{ ansible_managed }}
+[Service]
+{% for name, value in ai_ollama_environment.items() %}
+Environment="{{ name }}={{ value }}"
+{% endfor %}

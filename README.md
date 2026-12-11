@@ -114,6 +114,7 @@ Roles supported:
 | aur            | Install Arch User Repository libraries                                                                           |
 | security       | Install clamav, clamtk, ufw, ufw-extras and gufw                                                                 |
 | virtualization | Install vagrant, virtualbox and virtualbox-host-modules                                                     |
+| ai             | Install Ollama (Vulkan GPU backend), huggingface-hub CLI and uv; optionally pull models                         |
 
 Example on how to install only browsers:
 ```

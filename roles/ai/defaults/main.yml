@@ -1,0 +1,42 @@
+---
+# AI role default variables
+
+# ------------------------------------------------------------------ Ollama ---
+# ollama-vulkan adds the Vulkan GPU backend, which works with AMD integrated
+# GPUs via Mesa (vulkan-radeon). Alternatives from the official repos:
+# ollama-rocm (AMD ROCm), ollama-cuda (NVIDIA), or plain ollama (CPU only).
+ai_ollama_packages:
+  - ollama
+  - ollama-vulkan
+  - vulkan-radeon
+
+# Lets Ollama read real GPU memory usage through Vulkan for better scheduling
+ai_ollama_perfmon_capability: true
+
+# Extra environment for ollama.service (written to a systemd drop-in).
+# Keep OLLAMA_HOST on 127.0.0.1 unless you also add a UFW rule. Example:
+# ai_ollama_environment:
+#   OLLAMA_KEEP_ALIVE: 30m
+#   OLLAMA_FLASH_ATTENTION: "1"
+ai_ollama_environment: {}
+
+# Models to pull with `ollama pull`. A name without a tag means ":latest".
+# Each model is several GB, so this is empty by default. Example:
+# ai_ollama_models:
+#   - qwen3:14b
+#   - gemma3:12b
+ai_ollama_models: []
+
+# ------------------------------------------------------------ Hugging Face ---
+# `hf` CLI to download open-weight models and datasets
+ai_huggingface_packages:
+  - python-huggingface-hub
+
+# ------------------------------------------------------------ Other tools ---
+# General AI tooling from official repos
+ai_tools:
+  - uv  # Python package/env manager for AI tooling
+
+# General AI tooling from AUR (built from source, opt in). Example:
+#   - open-webui   # web chat UI for Ollama (or run it in Docker on 127.0.0.1)
+ai_tools_aur: []

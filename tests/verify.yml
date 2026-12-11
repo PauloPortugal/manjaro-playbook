@@ -228,6 +228,46 @@
                 if vscode_version.rc == 0 else 'not installed' }}
               - "Emacs: {{ 'installed' if emacs_version.rc == 0 else 'not installed' }}"
 
+    - name: Verification - AI tools
+      tags:
+        - verify
+        - verify-ai
+      when: "'ai' in ansible_run_tags or 'all' in ansible_run_tags"
+      block:
+        - name: Check Ollama is installed
+          ansible.builtin.command: ollama --version
+          register: ollama_version
+          changed_when: false
+          failed_when: ollama_version.rc != 0
+          ignore_errors: true
+
+        - name: Check Ollama service status
+          ansible.builtin.systemd_service:
+            name: ollama
+          register: ollama_service
+          ignore_errors: true
+
+        - name: Check Ollama API responds
+          ansible.builtin.uri:
+            url: http://127.0.0.1:11434/api/version
+          register: ollama_api
+          ignore_errors: true
+
+        - name: Check Hugging Face CLI is installed
+          ansible.builtin.command: hf version
+          register: hf_version
+          changed_when: false
+          failed_when: hf_version.rc != 0
+          ignore_errors: true
+
+        - name: Display AI verification results
+          ansible.builtin.debug:
+            msg:
+              - "Ollama: {{ ollama_version.stdout_lines | last if ollama_version is succeeded else 'not installed' }}"
+              - "Ollama service: {{ ollama_service.status.ActiveState | default('unknown') }}"
+              - "Ollama API: {{ 'reachable' if ollama_api is succeeded else 'not reachable' }}"
+              - "Hugging Face CLI: {{ 'installed' if hf_version is succeeded else 'not installed' }}"
+
     - name: Verification - Configuration Files
       tags:
         - verify

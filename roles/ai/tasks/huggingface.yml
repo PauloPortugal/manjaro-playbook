@@ -1,0 +1,9 @@
+---
+- name: Install Hugging Face CLI
+  community.general.pacman:
+    name: "{{ ai_huggingface_packages }}"
+    state: present
+  become: true
+  tags:
+    - ai
+    - huggingface

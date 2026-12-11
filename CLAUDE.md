@@ -58,7 +58,7 @@ ansible-playbook playbook.yml -l localhost \
   --tags browsers
 ```
 
-Available tags match role names: `base`, `users`, `printers`, `browsers`, `development`, `cloud`, `editors`, `media`, `multimedia`, `audio`, `comms`, `gnome`, `security`, `virtualization`
+Available tags match role names: `base`, `users`, `printers`, `browsers`, `development`, `cloud`, `editors`, `media`, `multimedia`, `audio`, `comms`, `gnome`, `security`, `virtualization`, `ai`
 
 Note: The `users` role has a `never` tag and must be explicitly called.
 
@@ -92,7 +92,7 @@ ansible-playbook tests/verify.yml --connection=local -i localhost,
 ansible-playbook tests/verify.yml --connection=local -i localhost, --tags verify-base
 ```
 
-Available verification tags: `verify-base`, `verify-development`, `verify-security`, `verify-browsers`, `verify-editors`, `verify-config`
+Available verification tags: `verify-base`, `verify-development`, `verify-security`, `verify-browsers`, `verify-editors`, `verify-ai`, `verify-config`
 
 ### Idempotency Testing
 ```bash
