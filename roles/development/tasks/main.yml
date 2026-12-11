@@ -37,3 +37,6 @@
 
 - name: Configure Emacs
   ansible.builtin.import_tasks: emacs-config.yml
+
+- name: Configure GitHub CLI
+  ansible.builtin.import_tasks: github-cli-config.yml

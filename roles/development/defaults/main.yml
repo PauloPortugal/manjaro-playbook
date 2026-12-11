@@ -51,3 +51,6 @@ developer_stack_aur:
   - postman-bin
   - scala
   - tfswitch-bin
+
+# GitHub CLI (gh) default editor
+gh_default_editor: vim
