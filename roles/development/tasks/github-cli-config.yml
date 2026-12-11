@@ -1,0 +1,27 @@
+---
+- name: Get the GitHub CLI editor
+  ansible.builtin.command: gh config get editor
+  register: gh_editor
+  changed_when: false
+  failed_when: false
+  become_user: "{{ user_name }}"
+  become: true
+  tags:
+    - dev-tools
+    - development
+    - git
+    - gh
+
+- name: Set the GitHub CLI editor
+  ansible.builtin.command: gh config set editor "{{ gh_default_editor }}"
+  when:
+    - gh_editor.rc == 0
+    - gh_editor.stdout | trim != gh_default_editor
+  changed_when: true
+  become_user: "{{ user_name }}"
+  become: true
+  tags:
+    - dev-tools
+    - development
+    - git
+    - gh
