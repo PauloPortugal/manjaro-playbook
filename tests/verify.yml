@@ -79,7 +79,7 @@
       tags:
         - verify
         - verify-development
-      when: "'development' in ansible_run_tags or 'all' in ansible_run_tags"
+      when: "['development', 'all', 'verify', 'verify-development'] | intersect(ansible_run_tags) | length > 0"
       block:
         - name: Check Docker is installed
           ansible.builtin.command: docker --version
@@ -143,7 +143,7 @@
       tags:
         - verify
         - verify-security
-      when: "'security' in ansible_run_tags or 'all' in ansible_run_tags"
+      when: "['security', 'all', 'verify', 'verify-security'] | intersect(ansible_run_tags) | length > 0"
       block:
         - name: Check UFW is installed
           ansible.builtin.command: ufw --version
@@ -178,7 +178,7 @@
       tags:
         - verify
         - verify-browsers
-      when: "'browsers' in ansible_run_tags or 'all' in ansible_run_tags"
+      when: "['browsers', 'all', 'verify', 'verify-browsers'] | intersect(ansible_run_tags) | length > 0"
       block:
         - name: Check Firefox is installed
           ansible.builtin.command: firefox --version
@@ -204,7 +204,7 @@
       tags:
         - verify
         - verify-editors
-      when: "'editors' in ansible_run_tags or 'all' in ansible_run_tags"
+      when: "['editors', 'all', 'verify', 'verify-editors'] | intersect(ansible_run_tags) | length > 0"
       block:
         - name: Check VSCode is installed
           ansible.builtin.command: code --version
