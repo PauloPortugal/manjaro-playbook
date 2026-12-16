@@ -25,7 +25,8 @@ ai_ollama_environment: {}
 # ai_ollama_models:
 #   - qwen3:14b
 #   - gemma3:12b
-ai_ollama_models: []
+ai_ollama_models:
+  - nomic-embed-text
 
 # ------------------------------------------------------------ Hugging Face ---
 # `hf` CLI to download open-weight models and datasets
