@@ -13,6 +13,7 @@ Each tool has its own task file, imported by `tasks/main.yml`; handlers follow t
 | `tasks/ollama.yml` | Install, configure and start Ollama; pull models |
 | `tasks/huggingface.yml` | Install the Hugging Face CLI |
 | `tasks/tools.yml` | General AI tooling (official repos and AUR) |
+| `tasks/openclaw.yml` | Install OpenClaw with its official installer |
 | `handlers/ollama.yml` | Restart Ollama |
 
 ## What it installs
@@ -20,8 +21,11 @@ Each tool has its own task file, imported by `tasks/main.yml`; handlers follow t
 - **ollama** + **ollama-vulkan** - Local LLM server with the Vulkan GPU backend
 - **vulkan-radeon** - Mesa Vulkan driver for AMD GPUs
 - **python-huggingface-hub** - `hf` CLI for downloading models and datasets from Hugging Face
+- **opencode** - Open source coding agent
 - **uv** - Python package and environment manager for AI tooling
-- Optional AUR tools via `ai_tools_aur` (e.g. `open-webui`)
+- **openclaw** (official installer) - Open source AI assistant
+- **hermes-agent** (AUR) - Self-improving AI agent built by Nous Research
+- Optional extra AUR tools via `ai_tools_aur` (e.g. `open-webui`)
 
 ## What it configures
 
@@ -40,8 +44,8 @@ Each tool has its own task file, imported by `tasks/main.yml`; handlers follow t
 | `ai_ollama_environment` | `{}` | Extra `Environment=` entries for `ollama.service` |
 | `ai_ollama_models` | `[]` | Models to pull, e.g. `[qwen3:14b, gemma3:12b]` |
 | `ai_huggingface_packages` | `[python-huggingface-hub]` | Hugging Face CLI packages |
-| `ai_tools` | `[uv]` | General tools from official repos |
-| `ai_tools_aur` | `[]` | General tools from the AUR |
+| `ai_tools` | `[opencode, uv]` | General tools from official repos |
+| `ai_tools_aur` | `[hermes-agent]` | General tools from the AUR |
 
 Example, pulling models on a single run:
 
@@ -59,6 +63,7 @@ ansible-playbook playbook.yml -l localhost \
 - `huggingface` - Hugging Face CLI only
 - `ai-tools` - General AI tools only
 - `ai-aur` - AUR tools only
+- `openclaw` - OpenClaw only
 
 ## Notes
 
@@ -68,6 +73,10 @@ ansible-playbook playbook.yml -l localhost \
 - If you run Open WebUI in Docker, publish it on localhost only (`-p 127.0.0.1:3000:8080`):
   Docker-published ports bypass UFW.
 - A pacman upgrade of `ollama` drops the `cap_perfmon` capability. Re-run `--tags ollama` to restore it.
+- OpenClaw is installed at its latest version, and skipped if already present. Upgrade it with
+  `openclaw update`, and run `openclaw onboard` once to set it up.
+- With nvm, OpenClaw is installed under Node.js 24 and is only on the `PATH` while that version is
+  active. An existing nvm default is left alone; switch it with `nvm alias default 24`.
 
 ## Usage
 

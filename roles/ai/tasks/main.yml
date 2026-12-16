@@ -7,3 +7,6 @@
 
 - name: Install other AI tools
   ansible.builtin.import_tasks: tools.yml
+
+- name: Install OpenClaw
+  ansible.builtin.import_tasks: openclaw.yml

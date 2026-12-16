@@ -79,7 +79,7 @@
       tags:
         - verify
         - verify-development
-      when: "'development' in ansible_run_tags or 'all' in ansible_run_tags"
+      when: "['development', 'all', 'verify', 'verify-development'] | intersect(ansible_run_tags) | length > 0"
       block:
         - name: Check Docker is installed
           ansible.builtin.command: docker --version
@@ -143,7 +143,7 @@
       tags:
         - verify
         - verify-security
-      when: "'security' in ansible_run_tags or 'all' in ansible_run_tags"
+      when: "['security', 'all', 'verify', 'verify-security'] | intersect(ansible_run_tags) | length > 0"
       block:
         - name: Check UFW is installed
           ansible.builtin.command: ufw --version
@@ -178,7 +178,7 @@
       tags:
         - verify
         - verify-browsers
-      when: "'browsers' in ansible_run_tags or 'all' in ansible_run_tags"
+      when: "['browsers', 'all', 'verify', 'verify-browsers'] | intersect(ansible_run_tags) | length > 0"
       block:
         - name: Check Firefox is installed
           ansible.builtin.command: firefox --version
@@ -204,7 +204,7 @@
       tags:
         - verify
         - verify-editors
-      when: "'editors' in ansible_run_tags or 'all' in ansible_run_tags"
+      when: "['editors', 'all', 'verify', 'verify-editors'] | intersect(ansible_run_tags) | length > 0"
       block:
         - name: Check VSCode is installed
           ansible.builtin.command: code --version
@@ -232,7 +232,7 @@
       tags:
         - verify
         - verify-ai
-      when: "'ai' in ansible_run_tags or 'all' in ansible_run_tags"
+      when: "['ai', 'all', 'verify', 'verify-ai'] | intersect(ansible_run_tags) | length > 0"
       block:
         - name: Check Ollama is installed
           ansible.builtin.command: ollama --version
@@ -260,6 +260,27 @@
           failed_when: hf_version.rc != 0
           ignore_errors: true
 
+        - name: Check OpenCode is installed
+          ansible.builtin.command: opencode --version
+          register: opencode_version
+          changed_when: false
+          failed_when: opencode_version.rc != 0
+          ignore_errors: true
+
+        - name: Check OpenClaw is installed
+          ansible.builtin.command: openclaw --version
+          register: openclaw_version
+          changed_when: false
+          failed_when: openclaw_version.rc != 0
+          ignore_errors: true
+
+        - name: Check Hermes Agent is installed
+          ansible.builtin.command: hermes --version
+          register: hermes_version
+          changed_when: false
+          failed_when: hermes_version.rc != 0
+          ignore_errors: true
+
         - name: Display AI verification results
           ansible.builtin.debug:
             msg:
@@ -267,6 +288,9 @@
               - "Ollama service: {{ ollama_service.status.ActiveState | default('unknown') }}"
               - "Ollama API: {{ 'reachable' if ollama_api is succeeded else 'not reachable' }}"
               - "Hugging Face CLI: {{ 'installed' if hf_version is succeeded else 'not installed' }}"
+              - "OpenCode: {{ 'installed' if opencode_version is succeeded else 'not installed' }}"
+              - "OpenClaw: {{ 'installed' if openclaw_version is succeeded else 'not installed' }}"
+              - "Hermes Agent: {{ 'installed' if hermes_version is succeeded else 'not installed' }}"
 
     - name: Verification - Configuration Files
       tags:
