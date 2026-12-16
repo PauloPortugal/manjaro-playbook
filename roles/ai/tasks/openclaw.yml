@@ -1,0 +1,45 @@
+---
+- name: Check if OpenClaw is already installed
+  ansible.builtin.shell: |
+    command -v openclaw ||
+      compgen -G "$HOME/.nvm/versions/node/*/bin/openclaw" ||
+      compgen -G "$HOME/.npm-global/bin/openclaw"
+  args:
+    executable: /bin/bash
+  register: ai_openclaw_check
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  tags:
+    - ai
+    - ai-tools
+    - openclaw
+
+# The installer stops when nvm is present without a Node.js release it supports
+- name: Install the latest Node.js 24 with nvm for OpenClaw
+  ansible.builtin.shell: |
+    [ -s "$HOME/.nvm/nvm.sh" ] || exit 0
+    . "$HOME/.nvm/nvm.sh" --no-use
+    nvm install 24
+  args:
+    executable: /bin/bash
+  register: ai_openclaw_node
+  changed_when: "'Now using node' in ai_openclaw_node.stdout and 'is already installed' not in ai_openclaw_node.stderr"
+  when: ai_openclaw_check.rc != 0
+  tags:
+    - ai
+    - ai-tools
+    - openclaw
+
+- name: Install the latest OpenClaw with the official installer
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -fsSL https://openclaw.ai/install.sh | bash -s -- --no-prompt --no-onboard
+  args:
+    executable: /bin/bash
+  when: ai_openclaw_check.rc != 0
+  changed_when: true
+  tags:
+    - ai
+    - ai-tools
+    - openclaw

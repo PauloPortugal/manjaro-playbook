@@ -40,5 +40,4 @@ ai_tools:
 
 # General AI tooling from AUR
 ai_tools_aur:
-  - openclaw-git  # An open-source AI assistant
   - hermes-agent  # self-improving AI agent built by Nous Research
