@@ -20,8 +20,11 @@ Each tool has its own task file, imported by `tasks/main.yml`; handlers follow t
 - **ollama** + **ollama-vulkan** - Local LLM server with the Vulkan GPU backend
 - **vulkan-radeon** - Mesa Vulkan driver for AMD GPUs
 - **python-huggingface-hub** - `hf` CLI for downloading models and datasets from Hugging Face
+- **opencode** - Open source coding agent
 - **uv** - Python package and environment manager for AI tooling
-- Optional AUR tools via `ai_tools_aur` (e.g. `open-webui`)
+- **openclaw-git** (AUR) - OpenClaw, an open source AI assistant
+- **hermes-agent** (AUR) - Self-improving AI agent built by Nous Research
+- Optional extra AUR tools via `ai_tools_aur` (e.g. `open-webui`)
 
 ## What it configures
 
@@ -40,8 +43,8 @@ Each tool has its own task file, imported by `tasks/main.yml`; handlers follow t
 | `ai_ollama_environment` | `{}` | Extra `Environment=` entries for `ollama.service` |
 | `ai_ollama_models` | `[]` | Models to pull, e.g. `[qwen3:14b, gemma3:12b]` |
 | `ai_huggingface_packages` | `[python-huggingface-hub]` | Hugging Face CLI packages |
-| `ai_tools` | `[uv]` | General tools from official repos |
-| `ai_tools_aur` | `[]` | General tools from the AUR |
+| `ai_tools` | `[opencode, uv]` | General tools from official repos |
+| `ai_tools_aur` | `[openclaw-git, hermes-agent]` | General tools from the AUR |
 
 Example, pulling models on a single run:
 

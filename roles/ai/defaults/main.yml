@@ -35,8 +35,10 @@ ai_huggingface_packages:
 # ------------------------------------------------------------ Other tools ---
 # General AI tooling from official repos
 ai_tools:
+  - opencode  # The open source coding agent
   - uv  # Python package/env manager for AI tooling
 
-# General AI tooling from AUR (built from source, opt in). Example:
-#   - open-webui   # web chat UI for Ollama (or run it in Docker on 127.0.0.1)
-ai_tools_aur: []
+# General AI tooling from AUR
+ai_tools_aur:
+  - openclaw-git  # An open-source AI assistant
+  - hermes-agent  # self-improving AI agent built by Nous Research
