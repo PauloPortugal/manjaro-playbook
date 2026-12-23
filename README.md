@@ -2,7 +2,8 @@
 
 [![CI](https://github.com/PauloPortugal/manjaro-playbook/workflows/CI/badge.svg)](https://github.com/PauloPortugal/manjaro-playbook/actions)
 
-This is an [Ansible playbook](https://docs.ansible.com/ansible/latest/user_guide/index.html) meant to configure a Manjaro OS (Arch Linux distribution) GNOME 3 desktop.
+This is an [Ansible playbook](https://docs.ansible.com/ansible/latest/user_guide/index.html) meant to configure a Manjaro OS (Arch Linux distribution) desktop.
+The desktop environment is detected automatically; GNOME is currently the only desktop with a dedicated configuration role (KDE Plasma and Xfce hosts get the desktop-agnostic roles only).
 It should run locally after a clean OS install.
 
 This playbook follows the Manjaro [community recommendation when installing the additional software packages](https://wiki.manjaro.org/index.php/Arch_User_Repository) from the [Arch User Repository](https://aur.archlinux.org/packages):
@@ -109,7 +110,7 @@ Roles supported:
 | editors        | Install vim, emacs, gimp, Intellij + JetBrains Toolbox, Goland and Visual Studio Code                         |
 | media          | Install Spotify and Peek (GIF Screen recorder)                                                                   |
 | multimedia     | Install gimp, darktable and kdenlive                                                                                       |
-| gnome          | Configure the desktop environment                                                                                |
+| gnome          | Configure the GNOME desktop environment (runs only when GNOME is the detected/selected desktop)                 |
 | comms          | Install communication/Instant Messaging apps: signal-desktop, slack-desktop                                      |
 | aur            | Install Arch User Repository libraries                                                                           |
 | security       | Install clamav, clamtk, ufw, ufw-extras and gufw                                                                 |
@@ -119,6 +120,24 @@ Roles supported:
 Example on how to install only browsers:
 ```
 ansible-playbook playbook.yml --extra-vars="user_name=USERNAME user_git_name=GIT_USERNAME user_email=EMAIL" --ask-become-pass --tags browsers
+```
+
+### Desktop environment
+
+The playbook detects the desktop environment from the installed session packages (`gnome-shell`, `plasma-desktop`, `xfce4-session`) and only runs the matching desktop role.
+Override detection with the optional `desktop_environment` variable (`auto` by default):
+
+| Value   | Behaviour                                                        |
+|---------|------------------------------------------------------------------|
+| `auto`  | Detect from installed packages (fails if zero or several found)  |
+| `gnome` | Run the `gnome` role                                             |
+| `kde`   | No desktop-specific role yet                                     |
+| `xfce`  | No desktop-specific role yet                                     |
+| `none`  | Skip desktop configuration (e.g. headless hosts)                 |
+
+The `desktop` tag runs whichever desktop role matches the host:
+```
+ansible-playbook playbook.yml -l localhost --extra-vars="user_name=USERNAME user_git_name=GIT_USERNAME user_email=EMAIL desktop_environment=gnome" --ask-become-pass --tags desktop
 ```
 
 

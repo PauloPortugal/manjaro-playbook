@@ -32,7 +32,6 @@ All variables are defined in `group_vars/all`:
 | `utils` | list | System utilities from official repos |
 | `utils_aur` | list | System utilities from AUR |
 | `shell_aliases` | list | Shell aliases to configure |
-| `zsh_plugins` | list | Oh-My-Zsh plugins to enable |
 | `pip_packages` | list | Python packages to install |
 
 ### User Variables
@@ -184,7 +183,8 @@ ansible-playbook playbook.yml -l localhost \
 - terminator - Terminal emulator
 - tree - Directory visualization
 - wget - File downloader
-- xclip - Clipboard utility
+- wl-clipboard - Clipboard utility (Wayland)
+- xclip - Clipboard utility (X11)
 - xorg-xinput - Input configuration
 
 ### AUR (utils_aur)

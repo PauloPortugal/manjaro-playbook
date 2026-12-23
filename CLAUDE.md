@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is an Ansible playbook for configuring Manjaro/Arch Linux GNOME 3 desktop systems. It's designed to run locally after a clean OS install and follows Manjaro's community recommendations for package management (pacman for official packages, Pamac for AUR packages).
+This is an Ansible playbook for configuring Manjaro/Arch Linux desktop systems. The desktop environment is detected automatically; GNOME is currently the only desktop with a dedicated configuration role. It's designed to run locally after a clean OS install and follows Manjaro's community recommendations for package management (pacman for official packages, Pamac for AUR packages).
 
 ## Required Variables
 
@@ -14,6 +14,10 @@ The playbook requires three user-specific variables passed via `--extra-vars`:
 - `user_email`: Git email for configuration
 
 These are NOT defined in defaults and must always be provided when running the playbook.
+
+## Optional Variables
+
+- `desktop_environment`: `auto` (default), `gnome`, `kde`, `xfce` or `none`. Detection lives in `tasks/desktop-detect.yml` (run as an `always`-tagged pre_task) and sets the `active_desktop_environment` fact, which gates desktop roles in `playbook.yml` (e.g. `gnome` runs only when it equals `gnome`). Auto-detection uses installed packages (`gnome-shell`, `plasma-desktop`, `xfce4-session`) and fails if zero or several match.
 
 ## Development Setup
 
@@ -59,6 +63,8 @@ ansible-playbook playbook.yml -l localhost \
 ```
 
 Available tags match role names: `base`, `users`, `printers`, `browsers`, `development`, `cloud`, `editors`, `media`, `multimedia`, `audio`, `comms`, `gnome`, `security`, `virtualization`, `ai`
+
+The `desktop` tag runs whichever desktop role matches the detected desktop environment.
 
 Note: The `users` role has a `never` tag and must be explicitly called.
 
@@ -279,5 +285,6 @@ See [CHANGELOG.md](CHANGELOG.md) for detailed versioning documentation.
 - **Tests**: `tests/` directory
 - **AUR scripts**: `aur/` directory
 - **Handlers**: `handlers/` directory (imported by main playbook)
+- **Play-level tasks**: `tasks/` directory (e.g. `desktop-detect.yml`, imported as pre_tasks)
 - **Scripts**: `scripts/` directory (utility scripts including version bumping)
 - **Workflows**: `.github/workflows/` directory (CI/CD pipelines)
