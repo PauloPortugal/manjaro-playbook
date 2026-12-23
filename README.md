@@ -195,18 +195,7 @@ ansible-playbook playbook.yml -l localhost \
   --ask-become-pass
 ```
 
-
-## :cloud: Google Cloud Configuration
-
-On the command line run
-```
-gcloud init
-gcloud auth login
-```
-
-For more information about Gcloud command lines read https://cloud.google.com/sdk/gcloud
-
-
 ## :construction: TODO
 
-1. It would be nice to include more audio-tools.
+   1. Make this Ansible playbook agnostic regarding the
+      [https://manjaro.org/products/download/x86](Linux desktop terminal GUI offerings by Manjaro.org)
