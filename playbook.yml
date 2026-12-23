@@ -1,6 +1,11 @@
 ---
-- name: Configure a Manjaro OS (Arch Linux distribution) GNOME 3 desktop
+- name: Configure a Manjaro OS (Arch Linux distribution) desktop
   hosts: all
+  pre_tasks:
+    - name: Detect desktop environment
+      ansible.builtin.import_tasks: tasks/desktop-detect.yml
+      tags: [always]
+
   roles:
     - {role: base, tags: [base]}
     - {role: users, tags: [users, never]}
@@ -13,7 +18,7 @@
     - {role: multimedia, tags: [multimedia]}
     - {role: audio, tags: [audio]}
     - {role: comms, tags: [comms]}
-    - {role: gnome, tags: [gnome]}
+    - {role: gnome, tags: [gnome, desktop], when: active_desktop_environment == 'gnome'}
     - {role: security, tags: [security]}
     - {role: virtualization, tags: [virtualization]}
     - {role: ai, tags: [ai]}

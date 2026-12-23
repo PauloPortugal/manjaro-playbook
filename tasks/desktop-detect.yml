@@ -1,0 +1,67 @@
+---
+# Resolve which desktop environment this host runs.
+#
+# Input:  desktop_environment (optional extra var): auto | gnome | kde | xfce | none
+# Output: active_desktop_environment fact, used to gate desktop-specific roles.
+#
+# A separate output fact is used because extra vars cannot be overridden by set_fact.
+# Detection uses installed packages rather than XDG_CURRENT_DESKTOP, which is empty
+# under become and over SSH.
+
+- name: Desktop detection - Validate requested desktop environment
+  ansible.builtin.assert:
+    that:
+      - (desktop_environment | default('auto')) in desktop_environment_choices
+    fail_msg: >-
+      Unsupported desktop_environment '{{ desktop_environment | default('auto') }}'.
+      Use one of: {{ desktop_environment_choices | join(', ') }}.
+    quiet: true
+  vars:
+    desktop_environment_choices: [auto, gnome, kde, xfce, none]
+
+- name: Desktop detection - Use requested desktop environment
+  ansible.builtin.set_fact:
+    active_desktop_environment: "{{ desktop_environment }}"
+  when: (desktop_environment | default('auto')) != 'auto'
+
+- name: Desktop detection - Auto-detect from installed packages
+  when: (desktop_environment | default('auto')) == 'auto'
+  block:
+    - name: Desktop detection - Gather package facts
+      ansible.builtin.package_facts:
+        manager: auto
+
+    - name: Desktop detection - Match desktop session packages
+      ansible.builtin.set_fact:
+        desktop_environment_matches: >-
+          {{ desktop_session_packages | dict2items
+             | selectattr('key', 'in', ansible_facts.packages)
+             | map(attribute='value') | list }}
+      vars:
+        desktop_session_packages:
+          gnome-shell: gnome
+          plasma-desktop: kde
+          xfce4-session: xfce
+
+    - name: Desktop detection - Fail when detection is ambiguous
+      ansible.builtin.fail:
+        msg: >-
+          Could not detect a single desktop environment
+          (found: {{ desktop_environment_matches | join(', ') or 'none' }}).
+          Pass --extra-vars "desktop_environment=<gnome|kde|xfce|none>".
+      when: desktop_environment_matches | length != 1
+
+    - name: Desktop detection - Use detected desktop environment
+      ansible.builtin.set_fact:
+        active_desktop_environment: "{{ desktop_environment_matches | first }}"
+
+- name: Desktop detection - Show desktop environment
+  ansible.builtin.debug:
+    msg: "Desktop environment: {{ active_desktop_environment }}"
+
+- name: Desktop detection - Note missing desktop configuration
+  ansible.builtin.debug:
+    msg: >-
+      No desktop-specific configuration exists yet for '{{ active_desktop_environment }}';
+      only desktop-agnostic roles will run.
+  when: active_desktop_environment in ['kde', 'xfce']
