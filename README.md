@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/manjaro-playbook-logo.svg" alt="Manjaro Ansible configuration playbook logo" width="300">
+</p>
+
 # Manjaro/Arch Linux Ansible Provision
 
 [![CI](https://github.com/PauloPortugal/manjaro-playbook/workflows/CI/badge.svg)](https://github.com/PauloPortugal/manjaro-playbook/actions)
@@ -217,4 +221,7 @@ ansible-playbook playbook.yml -l localhost \
 ## :construction: TODO
 
    1. Make this Ansible playbook agnostic regarding the
-      [https://manjaro.org/products/download/x86](Linux desktop terminal GUI offerings by Manjaro.org)
+      [Linux desktop environments offered by Manjaro.org](https://manjaro.org/products/download/x86),
+      with eventual support for the other official editions besides GNOME:
+      * [KDE Plasma](https://kde.org/plasma-desktop/)
+      * [Xfce](https://www.xfce.org/)
